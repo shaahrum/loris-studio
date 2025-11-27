@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تست نمایش تاریخ شمسی</title>
+  <style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      padding: 40px;
+      background: #0a1628;
+      color: #e8eaed;
+    }
+    .test-box {
+      background: #1a2942;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      color: #14b8a6;
+    }
+    h2 {
+      color: #60a5fa;
+      font-size: 1.2em;
+      margin-top: 20px;
+    }
+    .result {
+      background: #0f172a;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 1.1em;
+    }
+    .success {
+      color: #14b8a6;
+      font-weight: bold;
+    }
+    .info {
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 تست سیستم تاریخ شمسی - Loris Studio OS</h1>
+  
+  <div class="test-box">
+    <h2>📅 تاریخ امروز (26 نوامبر 2024)</h2>
+    <div class="result">
+      <div>میلادی: <span class="info" id="gregorian"></span></div>
+      <div>شمسی (Intl): <span class="success" id="jalali-intl"></span></div>
+      <div>سال فعلی: <span class="success" id="current-year"></span></div>
+    </div>
+  </div>
+
+  <div class="test-box">
+    <h2>🧪 تست تبدیل تاریخ‌های مختلف</h2>
+    <div id="test-dates"></div>
+  </div>
+
+  <div class="test-box">
+    <h2>✅ نتیجه</h2>
+    <div class="result" id="conclusion"></div>
+  </div>
+
+  <script>
+    // تابع toJalali مثل کد واقعی
+    function toJalali(date) {
+      if (!date) return '-';
+      
+      try {
+        const dateObj = typeof date === 'string' ? new Date(date) : date;
+        
+        if (isNaN(dateObj.getTime())) return '-';
+        
+        return new Intl.DateTimeFormat('fa-IR', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        }).format(dateObj);
+      } catch (error) {
+        console.error('Error formatting date:', error);
+        return '-';
+      }
+    }
+
+    // امروز
+    const today = new Date();
+    document.getElementById('gregorian').textContent = today.toLocaleDateString('en-US');
+    document.getElementById('jalali-intl').textContent = toJalali(today);
+    
+    // استخراج سال
+    const jalaliDate = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+      year: 'numeric',
+    }).format(today);
+    document.getElementById('current-year').textContent = jalaliDate;
+
+    // تست تاریخ‌های مختلف
+    const testDates = [
+      { date: '2024-11-26', label: 'امروز' },
+      { date: '2024-01-01', label: 'اول سال میلادی 2024' },
+      { date: '2024-03-20', label: 'نوروز ۱۴۰۳' },
+      { date: '2024-12-31', label: 'آخر سال میلادی 2024' },
+      { date: '2023-03-21', label: 'نوروز ۱۴۰۲' },
+    ];
+
+    const testDatesDiv = document.getElementById('test-dates');
+    testDates.forEach(({ date, label }) => {
+      const result = document.createElement('div');
+      result.className = 'result';
+      result.innerHTML = `
+        <div><strong>${label}</strong></div>
+        <div class="info">میلادی: ${date}</div>
+        <div class="success">شمسی: ${toJalali(date)}</div>
+      `;
+      testDatesDiv.appendChild(result);
+    });
+
+    // نتیجه‌گیری
+    const currentYearNum = parseInt(jalaliDate);
+    const conclusionDiv = document.getElementById('conclusion');
+    
+    if (currentYearNum === 1404) {
+      conclusionDiv.innerHTML = `
+        <div class="success">✅ تبریک! سیستم تقویم شمسی کامل کار می‌کند</div>
+        <div style="margin-top: 10px;">سال جاری: <strong>${currentYearNum}</strong></div>
+        <div>تاریخ امروز: <strong>${toJalali(today)}</strong></div>
+      `;
+    } else if (currentYearNum === 1403) {
+      conclusionDiv.innerHTML = `
+        <div style="color: #f59e0b;">⚠️ توجه: سال ${currentYearNum} نشان داده می‌شود</div>
+        <div style="margin-top: 10px;">
+          امروز 26 نوامبر 2024 برابر است با <strong>۶ آذر ۱۴۰۳</strong>
+        </div>
+        <div style="margin-top: 10px; color: #94a3b8;">
+          نوروز ۱۴۰۴ از 20 مارس 2025 شروع می‌شود.
+        </div>
+      `;
+    } else {
+      conclusionDiv.innerHTML = `
+        <div style="color: #ef4444;">❌ خطا: سال ${currentYearNum} اشتباه است</div>
+      `;
+    }
+  </script>
+</body>
+</html>

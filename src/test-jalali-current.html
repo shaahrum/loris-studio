@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تست تاریخ شمسی - آذر ۱۴۰۳</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background: #0a1628;
+      color: #e8eaed;
+      line-height: 1.8;
+    }
+    .box {
+      background: #1a2942;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    h1 { color: #14b8a6; margin-bottom: 30px; }
+    h2 { color: #60a5fa; font-size: 1.3em; margin-top: 20px; }
+    .result {
+      background: #0f172a;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 15px 0;
+      font-size: 1.2em;
+    }
+    .success { color: #14b8a6; font-weight: bold; font-size: 1.5em; }
+    .error { color: #ef4444; font-weight: bold; font-size: 1.5em; }
+    .info { color: #94a3b8; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🧪 تست الگوریتم تاریخ شمسی</h1>
+  
+  <div class="box">
+    <h2>📅 تاریخ امروز (26 نوامبر 2024)</h2>
+    <div class="result">
+      <div>تاریخ میلادی: <span id="gregorian"></span></div>
+      <div style="margin-top: 10px;">تاریخ شمسی (Intl API): <span class="success" id="jalali"></span></div>
+      <div style="margin-top: 10px;">سال: <span class="success" id="year"></span></div>
+      <div style="margin-top: 10px;">ماه: <span class="success" id="month"></span></div>
+      <div style="margin-top: 10px;">روز: <span class="success" id="day"></span></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>✅ نتیجه تست</h2>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const today = new Date('2024-11-26');
+    
+    // نمایش میلادی
+    document.getElementById('gregorian').textContent = today.toLocaleDateString('en-US');
+    
+    // استفاده از Intl API برای تبدیل به شمسی
+    const formatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    
+    const parts = formatter.formatToParts(today);
+    console.log('Parts:', parts);
+    
+    const year = parseInt(parts.find(p => p.type === 'year')?.value || '0');
+    const month = parseInt(parts.find(p => p.type === 'month')?.value || '0');
+    const day = parseInt(parts.find(p => p.type === 'day')?.value || '0');
+    
+    // نمایش کامل
+    const fullDate = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }).format(today);
+    
+    document.getElementById('jalali').textContent = fullDate;
+    document.getElementById('year').textContent = year;
+    document.getElementById('month').textContent = month + ' (آذر)';
+    document.getElementById('day').textContent = day;
+    
+    // چک کردن صحت
+    const resultDiv = document.getElementById('result');
+    
+    if (year === 1403 && month === 9 && day === 6) {
+      resultDiv.innerHTML = `
+        <div class="success">✅ عالی! تاریخ کاملاً صحیح است</div>
+        <div class="info">امروز ۶ آذر ۱۴۰۳ است</div>
+        <div class="info" style="margin-top: 10px;">
+          الگوریتم Intl.DateTimeFormat به درستی کار می‌کند
+        </div>
+      `;
+    } else {
+      resultDiv.innerHTML = `
+        <div class="error">❌ خطا در تبدیل تاریخ!</div>
+        <div class="info">انتظار: ۱۴۰۳/۰۹/۰۶</div>
+        <div class="info">دریافت: ${year}/${month}/${day}</div>
+      `;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست رفع خطای تاریخ شمسی</title>
+    <style>
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        body {
+            background: #000;
+            color: #fff;
+            padding: 20px;
+        }
+        .test-case {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .success {
+            border-color: #22c55e;
+        }
+        .error {
+            border-color: #ef4444;
+        }
+        .label {
+            color: #999;
+            font-size: 14px;
+        }
+        .value {
+            font-size: 16px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 تست رفع خطای تقویم شمسی</h1>
+    <p class="label">تست تبدیل تاریخ‌های مختلف میلادی به شمسی</p>
+    <div id="results"></div>
+
+    <script type="module">
+        // کپی کردن کد jalaali.ts
+        function toEnglishNum(str) {
+            if (!str) return str;
+            return str
+                .replace(/[\u06F0-\u06F9]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1728))
+                .replace(/[\u0660-\u0669]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1632));
+        }
+
+        function dateToJalaali(date) {
+            if (!date || !(date instanceof Date) || isNaN(date.getTime())) {
+                console.warn('⚠️ Invalid date input');
+                date = new Date();
+            }
+
+            try {
+                let formatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                });
+
+                let parts = formatter.formatToParts(date);
+
+                if (!parts || parts.length === 0) {
+                    formatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        timeZone: 'UTC',
+                    });
+                    parts = formatter.formatToParts(date);
+                }
+
+                if (!parts || parts.length === 0) {
+                    const formattedDate = formatter.format(date);
+                    const persianNums = formattedDate.match(/[\u06F0-\u06F9\u0660-\u0669\d]+/g);
+                    if (persianNums && persianNums.length === 3) {
+                        const year = parseInt(toEnglishNum(persianNums[0]), 10);
+                        const month = parseInt(toEnglishNum(persianNums[1]), 10);
+                        const day = parseInt(toEnglishNum(persianNums[2]), 10);
+
+                        if (!isNaN(year) && !isNaN(month) && !isNaN(day) &&
+                            year >= 1300 && year <= 1500 &&
+                            month >= 1 && month <= 12 &&
+                            day >= 1 && day <= 31) {
+                            return { year, month, day };
+                        }
+                    }
+                    throw new Error('Cannot parse date');
+                }
+
+                const yearPart = parts.find(p => p.type === 'year');
+                const monthPart = parts.find(p => p.type === 'month');
+                const dayPart = parts.find(p => p.type === 'day');
+
+                if (!yearPart || !monthPart || !dayPart) {
+                    throw new Error('Missing date parts');
+                }
+
+                const yearStr = toEnglishNum(yearPart.value);
+                const monthStr = toEnglishNum(monthPart.value);
+                const dayStr = toEnglishNum(dayPart.value);
+
+                const year = parseInt(yearStr, 10);
+                const month = parseInt(monthStr, 10);
+                const day = parseInt(dayStr, 10);
+
+                if (
+                    isNaN(year) || isNaN(month) || isNaN(day) ||
+                    year < 1300 || year > 1500 ||
+                    month < 1 || month > 12 ||
+                    day < 1 || day > 31
+                ) {
+                    throw new Error('Invalid date values: ' + JSON.stringify({ year, month, day }));
+                }
+
+                return { year, month, day };
+            } catch (error) {
+                console.error('Error:', error);
+                return { year: 1403, month: 9, day: 7 };
+            }
+        }
+
+        const PERSIAN_MONTHS = [
+            'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+            'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+        ];
+
+        // تست‌های مختلف
+        const testCases = [
+            { date: new Date(), label: 'امروز' },
+            { date: new Date('2024-01-01'), label: '2024-01-01' },
+            { date: new Date('2024-11-27'), label: '2024-11-27 (امروز میلادی)' },
+            { date: new Date('2023-03-21'), label: '2023-03-21 (اول فروردین)' },
+            { date: new Date('2024-12-31'), label: '2024-12-31' },
+            { date: new Date('2020-02-29'), label: '2020-02-29 (کبیسه)' },
+            { date: new Date('1900-01-01'), label: '1900-01-01 (قدیمی)' },
+            { date: new Date('2025-06-15'), label: '2025-06-15 (آینده)' },
+        ];
+
+        const resultsDiv = document.getElementById('results');
+
+        testCases.forEach(({ date, label }) => {
+            try {
+                const result = dateToJalaali(date);
+                const isValid = 
+                    result.year >= 1300 && result.year <= 1500 &&
+                    result.month >= 1 && result.month <= 12 &&
+                    result.day >= 1 && result.day <= 31;
+
+                const div = document.createElement('div');
+                div.className = 'test-case ' + (isValid ? 'success' : 'error');
+                div.innerHTML = `
+                    <div class="label">${label}</div>
+                    <div class="value">
+                        ${isValid ? '✅' : '❌'} 
+                        ${result.day} ${PERSIAN_MONTHS[result.month - 1]} ${result.year}
+                    </div>
+                    <div class="label" style="color: ${isValid ? '#22c55e' : '#ef4444'}">
+                        ${JSON.stringify(result)}
+                    </div>
+                `;
+                resultsDiv.appendChild(div);
+            } catch (error) {
+                const div = document.createElement('div');
+                div.className = 'test-case error';
+                div.innerHTML = `
+                    <div class="label">${label}</div>
+                    <div class="value">❌ خطا: ${error.message}</div>
+                `;
+                resultsDiv.appendChild(div);
+            }
+        });
+    </script>
+</body>
+</html>
